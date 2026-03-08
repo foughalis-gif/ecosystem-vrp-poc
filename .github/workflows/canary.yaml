@@ -1,0 +1,24 @@
+name: Canary
+on:
+  workflow_call:
+    inputs:
+      repos_file:
+        type: string
+        required: true
+      local_debug:
+        default: false
+        type: boolean
+        required: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Echo labels (dart-lang/ecosystem canary.yaml L29)
+        run: echo "${{ toJSON(github.event.pull_request.labels.*.name) }}"
+      - name: Update package and test (dart-lang/ecosystem canary.yaml L40)
+        run: |
+          echo canary ${INPUTS_REPOS_FILE} ${{ github.repositoryUrl }} ${{ github.head_ref || github.ref_name }} "${{ toJSON(github.event.pull_request.labels.*.name) }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUTS_REPOS_FILE: ${{ inputs.repos_file }}
